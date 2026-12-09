@@ -508,7 +508,7 @@
       { fx: 0.93, fy: 0.74, s: 0.040, w: 0.6 }
     ];
 
-    var SIG_MAX = 0.42, SIG_MIN = 0.012, PERIOD = 3400;
+    var SIG_MAX = 0.42, SIG_MIN = 0.012, PERIOD = 6400;
     var LOG_MID = 0.5 * (Math.log(SIG_MAX) + Math.log(SIG_MIN));
     var LOG_AMP = 0.5 * (Math.log(SIG_MAX) - Math.log(SIG_MIN));
     var sigma = SIG_MAX, phase = 0, frozen = false, color = "#1f4e8c", running = true;
@@ -582,7 +582,7 @@
     function draw() {
       ctx.clearRect(0, 0, W, H);
       ctx.fillStyle = color;
-      ctx.globalAlpha = 0.48;
+      ctx.globalAlpha = 0.8;
       var r = 1.15;
       for (var i = 0; i < N; i++) {
         var X = px[i] * W, Y = (py[i] / AR) * H;
