@@ -60,11 +60,21 @@
 
     /* ---------- Header ---------- */
     .hero {
+      position: relative;
       display: grid;
       grid-template-columns: 1fr 240px;
       gap: 40px;
       align-items: center;
     }
+    #score-field {
+      position: absolute;
+      inset: -16px -8px;
+      width: calc(100% + 16px);
+      height: calc(100% + 32px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .hero > *:not(#score-field), .intro > * { position: relative; z-index: 1; }
     .name {
       font-family: var(--sans);
       font-size: 2.3rem;
@@ -251,6 +261,7 @@
 
     <!-- ===== Header ===== -->
     <header class="hero">
+      <canvas id="score-field" aria-hidden="true"></canvas>
       <div class="intro">
         <h1 class="name">Barath Chandran.C</h1>
         <p class="tagline">Generative Modeling · AI for Science</p>
@@ -258,20 +269,20 @@
         <p>
           I'm a machine learning researcher working on generative models. I recently graduated from <a href="https://www.iitr.ac.in/">IIT Roorkee</a> in
           <a href="https://ece.iitr.ac.in/">Electronics and Communication Engineering</a>, and I now do independent research with my collaborators.
-          My present interest is in making generative models for science more principled in how they are trained and more controllable in how they are sampled.
+          I'm currently interested in making generative models for science more <a href="https://learningmechanics.pub/">principled in how they are trained</a> and more <a href="https://simons.berkeley.edu/workshops/beyond-generative-modeling-steering-models-learning-sample">controllable in how they are sampled</a>.
         </p>
         <p>
           Previously, I was a Research Assistant at <a href="https://www.aalto.fi/">Aalto University</a> with Prof. Vikas Garg, working on hallucination in diffusion models,
-          and a research intern at the <a href="https://www.cogai4sci.com/">CogAI4Sci Lab</a>, NUS, with Dr. Dianbo Liu and Dr. Srinivas Anumasa, working on generative models for proteins.
-          At IIT Roorkee, I worked with <a href="https://www.researchgate.net/profile/Vinod-Pankajakshan">Prof. Vinod Pankajakshan</a> on watermarking for diffusion models
+          and a research intern at the <a href="https://www.cogai4sci.com/">CogAI4Sci Lab</a>, NUS, with Prof. Dianbo Liu and Dr. Srinivas Anumasa, working on generative models for proteins.
+          At IIT Roorkee, I worked with <a href="https://www.researchgate.net/profile/Vinod-Pankajakshan">Prof. Vinod Pankajakshan</a> on watermarking for diffusion models and on face reenactment systems,
           and was part of the <a href="https://dsgiitr.in/blogs/">Data Science Group</a>. I also review for TMLR, NeurIPS and ICLR.
         </p>
         <p>
-          Outside research I spend my time reading manga or web novels and watching anime.
+          Outside research, I spend my time reading manga and web novels, and watching anime. One I'd recommend to other researchers is <em>Orb: On the Movements of the Earth</em>.
         </p>
 
         <nav class="links">
-          <a href="mailto:barath_cc@ece.iitr.ac.in">Email</a>
+          <a href="mailto:barath_cc@ece.iitr.ac.in">barath_cc@ece.iitr.ac.in</a>
           <a href="https://drive.google.com/file/d/1gsTkgsiRUfMRwJNW3TMjnSoBBLLC5dW8/view?usp=sharing">CV</a>
           <a href="https://scholar.google.com/citations?user=aNjQx68AAAAJ&amp;hl=en">Scholar</a>
           <a href="https://www.linkedin.com/in/barath-chandran-85ba2b2b0/">LinkedIn</a>
@@ -283,7 +294,7 @@
         <a id="profile-link" href="images1/Screenshot 2025-03-28 175712.png">
           <img id="profile-image" alt="Photo of Barath Chandran.C" src="images1/Screenshot 2025-03-28 175712_edited.jpg">
         </a>
-        <figcaption>Refresh the page to Monte Carlo sample a new Barath instance. Guess why it's a Markov chain.</figcaption>
+        <figcaption>Refresh the page to sample a new Barath instance. Guess why it's a Markov chain.</figcaption>
       </figure>
     </header>
 
@@ -291,11 +302,11 @@
     <section>
       <h2>Research Interests</h2>
       <ol class="questions">
-        <li>Science of Diffusion: Generalization, Memorization, Hallucination and Creativity </li>
-        <li>Inference Time methods: reward tilting, guidance and mitigation</li>
-        <li>Drug Discovery: protein design/li>
+        <li>Science of diffusion: generalization, memorization, hallucination and creativity</li>
+        <li>Inference-time steering: reward tilting, guidance and mitigation</li>
+        <li>Drug discovery: binder design</li>
       </ol>
-      <p>Broadly speaking, I have previously worked on:</p>
+      <p>I've also previously worked on:</p>
       <ul class="chips">
         <li>Watermarking</li>
         <li>Reinforcement Learning — Game AI</li>
@@ -307,10 +318,10 @@
     <section>
       <h2>Education &amp; Experience</h2>
       <ul class="timeline">
-        <li><span class="when">2026</span><span>Research Assistant, Aalto University (with Prof. Vikas Garg)</span></li>
-        <li><span class="when">Summer 2025</span><span>Research Intern, NUS</span></li>
+        <li><span class="when">Summer 2026</span><span>Research Assistant, Aalto University</span></li>
+        <li><span class="when">2025</span><span>Research Intern, NUS</span></li>
         <li><span class="when">Dec 2024</span><span>Attended NeurIPS 2024, Vancouver</span></li>
-        <li><span class="when">2022 – 26</span><span>B.Tech, Electronics and Communication Engineering, IIT Roorkee — 8.32/10</span></li>
+        <li><span class="when">2022 – 26</span><span>B.Tech, Electronics and Communication Engineering, IIT Roorkee — 8.43/10</span></li>
         <li><span class="when">2022 – 26</span><span>Core Member, Data Science Group</span></li>
         <li><span class="when">2022</span><span>PCM, Suguna Pip Higher Secondary School — 96.8%</span></li>
       </ul>
@@ -475,6 +486,142 @@
     try { localStorage.setItem("lastImage", next); } catch (e) {}
     document.getElementById("profile-image").src = next;
     document.getElementById("profile-link").href = next;
+  </script>
+  <script>
+  (function () {
+    var cv = document.getElementById("score-field");
+    if (!cv || !cv.getContext) return;
+    var ctx = cv.getContext("2d");
+    var hero = cv.parentElement;
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    var N = 1300, W = 0, H = 0, AR = 1, dpr = 1;
+    var px = new Float32Array(N), py = new Float32Array(N);
+
+    // Gaussian mixture, coordinates in width-units: x in [0,1], y in [0,AR]
+    var MODES = [
+      { fx: 0.10, fy: 0.26, s: 0.050, w: 0.9 },
+      { fx: 0.27, fy: 0.74, s: 0.046, w: 0.8 },
+      { fx: 0.46, fy: 0.18, s: 0.042, w: 0.7 },
+      { fx: 0.62, fy: 0.62, s: 0.052, w: 1.0 },
+      { fx: 0.80, fy: 0.34, s: 0.046, w: 0.9 },
+      { fx: 0.93, fy: 0.74, s: 0.040, w: 0.6 }
+    ];
+
+    var SIG_MAX = 0.42, SIG_MIN = 0.012, PERIOD = 3400;
+    var LOG_MID = 0.5 * (Math.log(SIG_MAX) + Math.log(SIG_MIN));
+    var LOG_AMP = 0.5 * (Math.log(SIG_MAX) - Math.log(SIG_MIN));
+    var sigma = SIG_MAX, phase = 0, frozen = false, color = "#1f4e8c", running = true;
+
+    function randn() {
+      var u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.283185307 * v);
+    }
+
+    function readColor() {
+      var c = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+      if (c) color = c;
+    }
+
+    function init() {
+      for (var i = 0; i < N; i++) {
+        px[i] = 0.5 + randn() * SIG_MAX;
+        py[i] = AR * 0.5 + randn() * SIG_MAX;
+      }
+      phase = 0; sigma = SIG_MAX;
+    }
+
+    function resize() {
+      var r = hero.getBoundingClientRect();
+      if (!r.width) return;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = r.width; H = r.height; AR = H / W;
+      cv.width = Math.round(W * dpr);
+      cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    // Exact score of the GMM convolved with N(0, s2 I):
+    // each component variance inflates to s_k^2 + s2.
+    function advance() {
+      var s2 = sigma * sigma;
+      var eps = 0.1 * s2;
+      var half = 0.5 * eps;
+      var sn = Math.sqrt(eps);
+      for (var i = 0; i < N; i++) {
+        var x = px[i], y = py[i];
+        var num = 0, den = 0, numY = 0;
+        for (var k = 0; k < MODES.length; k++) {
+          var m = MODES[k];
+          var v = m.s * m.s + s2;
+          var dx = m.fx - x, dy = m.fy * AR - y;
+          var g = (m.w / v) * Math.exp(-(dx * dx + dy * dy) / (2 * v));
+          den += g;
+          num += g * dx / v;
+          numY += g * dy / v;
+        }
+        if (den > 1e-30) {
+          var nx = x + half * (num / den) + sn * randn();
+          var ny = y + half * (numY / den) + sn * randn();
+          var ox = nx - 0.5, oy = ny - AR * 0.5;
+          if (ox * ox + oy * oy > 6.25) {
+            nx = 0.5 + randn() * sigma;
+            ny = AR * 0.5 + randn() * sigma;
+          }
+          px[i] = nx; py[i] = ny;
+        }
+      }
+      if (!frozen) {
+        phase += 1 / PERIOD;
+        sigma = Math.exp(LOG_MID + LOG_AMP * Math.cos(6.283185307 * phase));
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = color;
+      ctx.globalAlpha = 0.48;
+      var r = 1.15;
+      for (var i = 0; i < N; i++) {
+        var X = px[i] * W, Y = (py[i] / AR) * H;
+        if (X < -4 || X > W + 4 || Y < -4 || Y > H + 4) continue;
+        ctx.beginPath();
+        ctx.arc(X, Y, r, 0, 6.283185307);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function loop() {
+      if (running) { advance(); draw(); }
+      requestAnimationFrame(loop);
+    }
+
+    readColor();
+    resize();
+    init();
+
+    if (reduce) {
+      frozen = true; sigma = SIG_MIN;
+      for (var j = 0; j < 900; j++) advance();
+      draw();
+    } else {
+      if (window.IntersectionObserver) {
+        new IntersectionObserver(function (e) { running = e[0].isIntersecting; }).observe(hero);
+      }
+      document.addEventListener("visibilitychange", function () {
+        running = !document.hidden;
+      });
+      requestAnimationFrame(loop);
+    }
+
+    var ro = window.ResizeObserver ? new ResizeObserver(resize) : null;
+    if (ro) ro.observe(hero); else window.addEventListener("resize", resize);
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    if (mq.addEventListener) mq.addEventListener("change", readColor);
+  })();
   </script>
 </body>
 </html>
