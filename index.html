@@ -1,492 +1,480 @@
-<!DOCTYPE HTML>
+<!DOCTYPE html>
 <html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Barath Chandran.C</title>
+  <meta name="author" content="Barath Chandran.C">
+  <meta name="description" content="Barath Chandran.C — research on generative modeling, diffusion models, and AI for science.">
+  <link rel="shortcut icon" href="images/favicon/favicon.ico" type="image/x-icon">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
 
   <style>
-/* Default layout (large screens): side by side */
-table.main-table {
-  width: 100%;
-  border-collapse: collapse;
-}
+    :root {
+      --bg: #fbfaf7;
+      --surface: #ffffff;
+      --surface-hl: #f4f1e8;
+      --text: #1f2328;
+      --muted: #5d636b;
+      --border: #e6e2d8;
+      --accent: #1f4e8c;
+      --accent-soft: #e8eef7;
+      --radius: 12px;
+      --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #14161a;
+        --surface: #1b1e23;
+        --surface-hl: #22262c;
+        --text: #e6e6e3;
+        --muted: #a0a6ad;
+        --border: #2c3138;
+        --accent: #8fb4ec;
+        --accent-soft: #1f2a3a;
+      }
+    }
 
-td.profile-text {
-  width: 63%;
-  vertical-align: middle;
-  padding: 2.5%;
-}
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--serif);
+      font-size: 17px;
+      line-height: 1.65;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-td.profile-image {
-  width: 37%;
-  padding: 2.5%;
-  max-width: 37%;
-}
-td.profile-image img{
-  width: 100%;
-}
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 56px 24px 40px;
+    }
 
-  a.profile-image {
-    display: none;
-  }
+    /* ---------- Header ---------- */
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 240px;
+      gap: 40px;
+      align-items: center;
+    }
+    .name {
+      font-family: var(--sans);
+      font-size: 2.3rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin: 0 0 4px;
+    }
+    .tagline {
+      font-family: var(--sans);
+      font-size: 0.98rem;
+      color: var(--muted);
+      margin: 0 0 22px;
+    }
+    .hero p { margin: 0 0 14px; }
 
-/* Responsive layout for smaller screens */
-@media (max-width: 768px) {
-  tr.responsive-row {
-    display: flex;
-    flex-direction:column; /* image on top */
-    align-items: center;
-  }
-  td.profile-image {
-    display: none;
-  }
-  a.profile-image {
-    display: flex;
-    flex-direction:column;
-    justify-content: center;
-    width: 60%;
-    margin: 0 auto 15px;
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 22px;
+      font-family: var(--sans);
+    }
+    .links a {
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 6px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      transition: border-color .15s, color .15s, background .15s;
+    }
+    .links a:hover {
+      text-decoration: none;
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
 
-  }  
+    .photo { margin: 0; text-align: center; }
+    .photo img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      display: block;
+      background: var(--surface-hl);
+    }
+    .photo figcaption {
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 10px;
+      line-height: 1.45;
+    }
 
-  a.profile-image img {
-    width: 60%;
-    align-self: center;
-    min-width: 220px;
-    height: auto;
-    border-radius: 5%;
-  }
+    /* ---------- Sections ---------- */
+    section { margin-top: 56px; }
+    h2 {
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin: 0 0 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    ol.questions { padding-left: 1.3em; margin: 12px 0 18px; }
+    ol.questions li { margin-bottom: 8px; }
 
-  td.profile-text{
-    width: 100% !important;
-    max-width: 100% !important;
-}}
-</style>
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+    .chips li {
+      font-family: var(--sans);
+      font-size: 0.82rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
 
+    /* Timeline */
+    .timeline { list-style: none; margin: 0; padding: 0; }
+    .timeline li {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 16px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .timeline li:last-child { border-bottom: none; }
+    .timeline .when {
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      color: var(--muted);
+      padding-top: 2px;
+    }
 
-  <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    /* Entries (papers, posts, projects) */
+    .entry {
+      display: grid;
+      grid-template-columns: 170px 1fr;
+      gap: 22px;
+      padding: 18px;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      transition: background .15s, border-color .15s;
+    }
+    .entry + .entry { margin-top: 10px; }
+    .entry.highlight { background: var(--surface-hl); }
+    .entry:hover { border-color: var(--border); background: var(--surface); }
+    .entry .thumb img {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: block;
+      background: var(--surface-hl);
+    }
+    .entry .title {
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: 1.02rem;
+      line-height: 1.35;
+      color: var(--text);
+    }
+    .entry .title:hover { color: var(--accent); }
+    .entry .authors { font-size: 0.95rem; color: var(--muted); margin: 4px 0 2px; }
+    .entry .authors strong { color: var(--text); font-weight: 600; }
+    .entry .venue {
+      font-family: var(--sans);
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      align-items: center;
+    }
+    .badge {
+      font-weight: 600;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      letter-spacing: 0.02em;
+    }
+    .entry .desc { font-size: 0.95rem; margin: 10px 0 0; }
 
-    <title>Barath Chandran.C</title>
+    footer {
+      margin-top: 64px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-family: var(--sans);
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: right;
+    }
 
-    <meta name="author" content="Barath Chandran.C">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="shortcut icon" href="images/favicon/favicon.ico" type="image/x-icon">
-    <link rel="stylesheet" type="text/css" href="stylesheet.css">
-    
-  </head>
+    /* ---------- Responsive ---------- */
+    @media (max-width: 720px) {
+      body { font-size: 16px; }
+      .container { padding: 32px 18px; }
+      /* Mobile order: name → tagline → photo → bio → links */
+      .hero { display: flex; flex-direction: column; gap: 0; }
+      .intro { display: contents; }
+      .intro > * { order: 4; }
+      .name { order: 1; }
+      .tagline { order: 2; }
+      .photo { order: 3; max-width: 240px; margin: 0 auto 24px; }
+      .name, .tagline { text-align: center; }
+      .links { justify-content: center; }
+      .entry { grid-template-columns: 1fr; gap: 14px; padding: 14px; }
+      .entry .thumb { max-width: 320px; }
+      .timeline li { grid-template-columns: 1fr; gap: 0; }
+    }
+  </style>
+</head>
 
-  <body>
-    <table  class="main-table" style="width:100%;max-width:800px;border:0px;border-spacing:0px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
-      <tr style="padding:0px">
-        <td style="padding:0px">
-          <table style="width:100%;border:0px;border-spacing:0px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
-            <tr class="responsive-row" style="padding:0px">
-              <td class="profile-text" style="padding:2.5%;width:63%;vertical-align:middle">
-                <p class="name" style="text-align: center;padding-bottom: 5%;font-family:'Verdana';font-size:xx-large;">
-                  Barath Chandran.C
-                </p>
-                <a href="images1/Screenshot 2025-03-28 175712.png" class="profile-image">
-                      <img style="border-radius:2%;" 
-                          id="desktop-image1"
-                          alt="profile photo" 
-                          src="" 
-                          class="hoverZoomLink">
-                      <span style="margin-top:8px; font-family:'Verdana'; font-size:smaller; color:blue; width:fit-content;">
-                      Refresh the page to Monte carlo sample a new Barath instance.Guess why its a markov chain.
-                    </span>
-                </a>
-                <p style="font-family: Times New Roman;font-size:medium;font-weight: 400;">
-I am a graduating senior year undergraduate at <a href="https://www.iitr.ac.in/">Indian Institute of Technology Roorkee</a> in India, majoring in <a href="https://ece.iitr.ac.in/">Electronics and Communications Engineering</a>. But ironically,
-I'm more involved in research on Deep Learning, particularly honing my knowledge in Generative Modeling, Reinforcement Learning, and Computer Vision. 
-Previously I was a remote research Intern at the <a href="https://www.cogai4sci.com/">CogAI4Sci Lab</a> at the National University of Singapore, 
-where I worked on some fascinating problems in discrete diffusion for protein structures and tackling 
-hallucinations in image diffusion models. I spent August 2025 as a Visiting Scholar there, collaborating 
-with Dr. Dianbo Liu and Dr. Srinivas Anumasa, which was an incredible learning experience that 
-pushed my understanding of the principles and uses of score based models.
-<br>
-<br>
-Other than generation, I have also worked on watermarking AI-generated content under <a href="https://www.researchgate.net/profile/Vinod-Pankajakshan">Prof. Vinod Pankajakshan</a>, trying to add an invisible watermark (and quantify its "invisibility") in the latent space of text-to-image diffusion models.
-I also presently work at the Vision and Image Processing Lab improving Face Reenactment Models for supplementing speech therapy for patients. Previously, as an avid fan of game bots, I have also tried my hand at reinforcement learning for training game agents.
-<br>
-<br>
-At IIT Roorkee, I'm actively involved in the <a href="https://dsgiitr.in/blogs/">Data Science Group</a>, where we build a community around ML research and organize workshops and hackathons. I'm also a reviewer for <a href="https://jmlr.org/tmlr/">TMLR</a>, having reviewed papers primarily in Computer Vision and Reliable ML.
-Otherwise, I spend my time watching anime or reading manga/webtoons/web novels (a wide variety of stuff actually). Tokyo Ghoul is the best thing I have read, and Made in Abyss is the best thing I have seen. 
+<body>
+  <main class="container">
 
+    <!-- ===== Header ===== -->
+    <header class="hero">
+      <div class="intro">
+        <h1 class="name">Barath Chandran.C</h1>
+        <p class="tagline">Generative Modeling · AI for Science</p>
 
-
-    
-                </p>
-                <p style="text-align:center">
-                  <a href="mailto:barath_cc@ece.iitr.ac.in">Email</a> &nbsp;/&nbsp;
-                  <a href="https://drive.google.com/file/d/1gsTkgsiRUfMRwJNW3TMjnSoBBLLC5dW8/view?usp=sharing">CV</a> &nbsp;/&nbsp;
-                  <a href="https://scholar.google.com/citations?user=aNjQx68AAAAJ&hl=en">Scholar</a> &nbsp;/&nbsp;
-                  <a href="https://www.linkedin.com/in/barath-chandran-85ba2b2b0/">Linkedin</a> &nbsp;/&nbsp;
-                  <a href="https://github.com/BarathChandranC">Github</a>
-                </p>
-              </td>
-                    <td class="profile-image">
-                    <a href="images1/Screenshot 2025-03-28 175712.png">
-                      <img style="border-radius:0%;" 
-                          alt="profile photo" 
-                          id="desktop-image2"
-                          src="" 
-                          class="hoverZoomLink">
-                    <span style="display:block; margin-top:8px; font-family:'Verdana'; font-size:smaller; color:blue;">
-                      Refresh the page to Monte Carlo sample a new Barath instance. Guess why its a Markov Chain.
-                    </span>
-                    </a>
-                  </td>
-            </tr>
-          </tbody></table>
-          <table style="width:100%;border:0px;border-spacing:0px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
-              <tr>
-              <td style="padding:16px;width:100%;vertical-align:middle;font-family: Times New Roman;font-size:medium;font-weight: 100;">
-                <h2>Research Interests</h2>
-                  <br>
-                  On the research side I am currently interested in the following questions around Generative Modelling, Probabilistic Inference and AI4Science:
-                  <ol>
-                  <li>How do we deepen our understanding of the observable behaviors of distribution(score, flow, energy) based generative models: their failure modes, their ability to generalize ?</li>
-                  <li>How can we design generative algorithms that inherently incorporate the structure/representation/properties of the data they model?</li>
-                  <li>How do we apply these algorithms in AI4Sci and evaluate the generated instances. For example how do you evaluate a set of novel proteins?</li>
-                  </ol>
-                  Broadly speaking I have previously worked on and interested in the following
-                  <ul >
-                  <li >Machine Learning & Deep Learning</li>
-                  <li >Watermarking</li>
-                  <li >Reinforcement Learning - Meta RL & Game AI</li>
-                  <li >Applied Computer Vision- 2d and 3d</li>
-                  </ul>
-                
-              </td>
-            </tr>
-            
-          </tbody></table>
-          <table style="width:100%;border:0px;border-spacing:0px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
-              <tr>
-              <td style="padding:16px;width:100%;vertical-align:middle">
-                <h2>Education/Experience</h2>
-                  <ul style="font-family: Times New Roman;font-size:medium;font-weight: 100;">
-                  <li > [Summer,2026] Research Assistant Aalto </li>  
-                  <li > [Summer,2025] Research Intern NUS </li>
-                  <li > [Dec,2024] attended NeurIPS,2024 at Vancouver</li>
-                    <li > [2022-26] B.Tech, Electronics and Communication Engineering, IIT Roorkee - 8.32/10 </li>
-                  <li > [2022-26] Core Member DSG </li>
-                  <li > [2022] PCM, Suguna Pip Higher Secondary School - 96.8% </li>
-                  </ul>
-                
-              </td>
-            </tr>
-            
-          </tbody></table>
-
-        <table style="width:100%;border:0px;border-spacing:0px 10px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
-        <tr>
-        <td>
-        <h2>BC'log</h2>
-        </td>
-        </tr>
-            <tr onmouseout="bolt3d_stop()" onmouseover="bolt3d_start()"  bgcolor="#ffffd0">
-      <td style="padding:16px;width:20%;vertical-align:middle">
-        <div class="one">
-          <img src= "images1\ezgif-6ec60f04cfefdf.gif" width="160">
-        </div>
-
-      </td>
-      <td style="padding:8px;width:80%;vertical-align:middle">
-        <a href="https://bclog.notion.site/On-Designing-Discrete-Space-Diffusion-V1-284d444eda3280669429e66a6e8fedfb" >
-          <span class="papertitle" > On Designing Discrete Space Diffusion </span>
-        </a>
-        <br>
-		<strong>Barath Chandran.C</strong>,
-        <br>
-        <a href="https://bclog.notion.site/On-Designing-Discrete-Space-Diffusion-V1-284d444eda3280669429e66a6e8fedfb"> Blog post</a>
-        <p></p>
         <p>
-        Based on the papers Score Entropy Denoising Diffusion and Discrete Denoising Diffusion Probabilistic models I attempt to combine both these papers 
-        to give a coherent view of how mathematically viable discrete space diffusion models- their training and their inferences- are designed.
+          I'm a machine learning researcher working on generative models. I recently graduated from <a href="https://www.iitr.ac.in/">IIT Roorkee</a> in
+          <a href="https://ece.iitr.ac.in/">Electronics and Communication Engineering</a>, and I now do independent research with my collaborators.
+          My present interest is in making generative models for science more principled in how they are trained and more controllable in how they are sampled.
         </p>
-      </td>
-    </tr>
-    <tr onmouseout="bolt3d_stop()" onmouseover="bolt3d_start()"  bgcolor="#ffffd0">
-      <td style="padding:16px;width:20%;vertical-align:middle">
-        <div class="one">
-          <img src= "images1\morph1.gif" width="160">
-        </div>
-
-      </td>
-      <td style="padding:8px;width:80%;vertical-align:middle">
-        <a href="https://bclog.notion.site/A-Variational-Perspective-to-Diffusion-Schr-dinger-bridges-331d444eda3280e6ae02d0a23e39c91d" >
-          <span class="papertitle" > A Variational Perspective to Diffusion Schrödinger bridges </span>
-        </a>
-        <br>
-		<strong>Barath Chandran.C</strong>,
-        <br>
-        <a href="https://bclog.notion.site/A-Variational-Perspective-to-Diffusion-Schr-dinger-bridges-331d444eda3280e6ae02d0a23e39c91d"> Blog post</a>
-        <p></p>
         <p>
-        Based on the paper "Schrödinger bridge-type diffusion models as an extension of variational autoencoders" I attempt to show how diffusion Schrödinger bridges can be seen as an extension of variational autoencoders. Along the way, we also obtain a much more straightforward derivation of the ELBO of SB model.
+          Previously, I was a Research Assistant at <a href="https://www.aalto.fi/">Aalto University</a> with Prof. Vikas Garg, working on hallucination in diffusion models,
+          and a research intern at the <a href="https://www.cogai4sci.com/">CogAI4Sci Lab</a>, NUS, with Dr. Dianbo Liu and Dr. Srinivas Anumasa, working on generative models for proteins.
+          At IIT Roorkee, I worked with <a href="https://www.researchgate.net/profile/Vinod-Pankajakshan">Prof. Vinod Pankajakshan</a> on watermarking for diffusion models
+          and was part of the <a href="https://dsgiitr.in/blogs/">Data Science Group</a>. I also review for TMLR, NeurIPS and ICLR.
         </p>
-      </td>
-    </tr>
-    </tbody></table>  
-          
-          
-          
-          
-          <table style="width:100%;border:0px;border-spacing:0px 10px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
-    <tr>
-    <td>
-    <h2>Publication</h2>
-    </td>
-
-    </tr>
-    <tr onmouseout="bolt3d_stop()" onmouseover="bolt3d_start()">
-      <td style="padding:16px;width:20%;vertical-align:middle">
-        <div class="one">
-          <img src='images1\Screenshot 2025-05-31 102520.png' width="160">
-        </div>
-
-      </td>
-      <td style="padding:8px;width:80%;vertical-align:middle">
-        <a href="https://openreview.net/forum?id=Wm6d44I8St" >
-          <span class="papertitle">[Re] CUDA:Curriculum of Data Augmentation for Long-tailed Recognition</span>
-        </a>
-        <br>
-		<strong>Barath Chandran.C</strong>,
-        <br>
-        <em>TMLR</em>, 2024 (presented at NeurIPS,2024)
-        <br>
-        <a href="https://openreview.net/forum?id=Wm6d44I8St">Open Review</a>
-        <p></p>
         <p>
-        Reproducing the studies of the original paper on a data augmentation algorithm/curriculum for image recognition models fine-tuned to long-tailed (heavily class-imbalanced) datasets.
-        Extended the study to analyze how the algorithm improves the Latent representation Space of Imbalanced datasets.
+          Outside research I spend my time reading manga or web novels and watching anime.
         </p>
-      </td>
-    </tr>
 
-    </tr>
-    <tr onmouseout="bolt3d_stop()" onmouseover="bolt3d_start()"  bgcolor="#ffffd0">
-      <td style="padding:16px;width:20%;vertical-align:middle">
-        <div class="one">
-          <img src='images1\Screenshot 2025-10-18 212533.png' width="160">
-        </div>
+        <nav class="links">
+          <a href="mailto:barath_cc@ece.iitr.ac.in">Email</a>
+          <a href="https://drive.google.com/file/d/1gsTkgsiRUfMRwJNW3TMjnSoBBLLC5dW8/view?usp=sharing">CV</a>
+          <a href="https://scholar.google.com/citations?user=aNjQx68AAAAJ&amp;hl=en">Scholar</a>
+          <a href="https://www.linkedin.com/in/barath-chandran-85ba2b2b0/">LinkedIn</a>
+          <a href="https://github.com/BarathChandranC">GitHub</a>
+        </nav>
+      </div>
 
-      </td>
-      <td style="padding:8px;width:80%;vertical-align:middle">
-        <a href="https://openreview.net/forum?id=4NQLyTe7r5#discussion">
-          <span class="papertitle">Data-Dependent Smoothing for Protein Discovery with Walk-Jump Sampling</span>
+      <figure class="photo">
+        <a id="profile-link" href="images1/Screenshot 2025-03-28 175712.png">
+          <img id="profile-image" alt="Photo of Barath Chandran.C" src="images1/Screenshot 2025-03-28 175712_edited.jpg">
         </a>
-        <br>
-        <a>Srinivas Anumasa</a>,
-        <strong>Barath Chandran.C</strong>,
-        <a>Tingting Chen</a>, 
-        <a>Dianbo Liu</a>
-        <br>
-        <em>AI4Sci workshop, NeurIPS</em>, 2025
-        <br>
-        <a href="https://openreview.net/forum?id=4NQLyTe7r5#discussion">Open Review</a>
-        <p></p>
-        <p>
-        Applying a data-dependent noise scale for the Gaussian noise, inversely proportional to the Kernel Density Estimate, to improve the inferred probability landscape in the Walk Jump sampler for ab initio protein discovery.
-        Introduced a kernel density dependent noising instead of the uniform noising for the walk and jump model.Improved the discovery of novel protein sequences and coverage of the real manifold
-        </p>
-      </td>
-    </tr>
+        <figcaption>Refresh the page to Monte Carlo sample a new Barath instance. Guess why it's a Markov chain.</figcaption>
+      </figure>
+    </header>
 
-    </tbody></table>
+    <!-- ===== Research Interests ===== -->
+    <section>
+      <h2>Research Interests</h2>
+      <ol class="questions">
+        <li>Science of Diffusion: Generalization, Memorization, Hallucination and Creativity </li>
+        <li>Inference Time methods: reward tilting, guidance and mitigation</li>
+        <li>Drug Discovery: protein design/li>
+      </ol>
+      <p>Broadly speaking, I have previously worked on:</p>
+      <ul class="chips">
+        <li>Watermarking</li>
+        <li>Reinforcement Learning — Game AI</li>
+        <li>Video and Audio Generation</li>
+      </ul>
+    </section>
 
-    
-    <table style="width:100%;border:0px;border-spacing:0px 10px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
-    <tr>
-    <td>
-    <h2>Research based </h2>
-    <tr onmouseout="r2r_stop()" onmouseover="r2r_start()" bgcolor="#ffffd0">
-      <td style="padding:16px;width:20%;vertical-align:middle">
-        <div class="one">
-          <img src='images1\ezgif-75ecd9583a2ba4.gif' width=100%>
+    <!-- ===== Education / Experience ===== -->
+    <section>
+      <h2>Education &amp; Experience</h2>
+      <ul class="timeline">
+        <li><span class="when">2026</span><span>Research Assistant, Aalto University (with Prof. Vikas Garg)</span></li>
+        <li><span class="when">Summer 2025</span><span>Research Intern, NUS</span></li>
+        <li><span class="when">Dec 2024</span><span>Attended NeurIPS 2024, Vancouver</span></li>
+        <li><span class="when">2022 – 26</span><span>B.Tech, Electronics and Communication Engineering, IIT Roorkee — 8.32/10</span></li>
+        <li><span class="when">2022 – 26</span><span>Core Member, Data Science Group</span></li>
+        <li><span class="when">2022</span><span>PCM, Suguna Pip Higher Secondary School — 96.8%</span></li>
+      </ul>
+    </section>
+
+    <!-- ===== Publications ===== -->
+    <section>
+      <h2>Publications</h2>
+
+      <article class="entry highlight">
+        <div class="thumb"><img src="images1/Screenshot 2025-10-18 212533.png" alt="" loading="lazy"></div>
+        <div>
+          <a class="title" href="https://openreview.net/forum?id=4NQLyTe7r5#discussion">Data-Dependent Smoothing for Protein Discovery with Walk-Jump Sampling</a>
+          <div class="authors">Srinivas Anumasa, <strong>Barath Chandran.C</strong>, Tingting Chen, Dianbo Liu</div>
+          <div class="venue"><span class="badge">NeurIPS 2025</span> AI4Sci Workshop · <a href="https://openreview.net/forum?id=4NQLyTe7r5#discussion">OpenReview</a></div>
+          <p class="desc">
+            Applying a data-dependent noise scale for the Gaussian noise, inversely proportional to the Kernel Density Estimate, to improve the inferred probability landscape in the Walk-Jump sampler for ab initio protein discovery.
+            Introduced a kernel density dependent noising instead of the uniform noising for the walk and jump model. Improved the discovery of novel protein sequences and coverage of the real manifold.
+          </p>
         </div>
-      </td>
-      <td style="padding:8px;width:80%;vertical-align:middle">
-        <a href="https://arxiv.org/pdf/2511.07496">
-          <span class="papertitle">Laplacian Score Sharpening for Mitigating Hallucination in Diffusion Models</span>
-        </a>
-        <br>
-				<strong>Barath Chandran.C</strong>,
-        <a>Srinivas Anumasa</a>,
-        <a>Dianbo Liu</a>
-        <br>
-        Submitted to SPIGM workshop NeurIPS 2025 &nbsp
-        <br>
-        <a href="https://arxiv.org/pdf/2511.07496">Rejected paper</a>
-        <p></p>
-        <p>
-				A post-hoc adjustment to the score function during inference that leverages the Laplacian (or sharpness) of 
-        the score to reduce mode interpolation hallucination in unconditional diffusion models across 1D, 2D, and 
-        high-dimensional image data.
-        </p>
-      </td>
-    </tr>
-    <tr onmouseout="cat4d_stop()" onmouseover="cat4d_start()">
-      <td style="padding:16px;width:20%;vertical-align:middle">
-        <div class="one">
-          <img src='images1\Screenshot 2025-05-31 104605.png' width="160">
+      </article>
+
+      <article class="entry">
+        <div class="thumb"><img src="images1/Screenshot 2025-05-31 102520.png" alt="" loading="lazy"></div>
+        <div>
+          <a class="title" href="https://openreview.net/forum?id=Wm6d44I8St">[Re] CUDA: Curriculum of Data Augmentation for Long-tailed Recognition</a>
+          <div class="authors"><strong>Barath Chandran.C</strong></div>
+          <div class="venue"><span class="badge">TMLR 2024</span> Presented at NeurIPS 2024 · <a href="https://openreview.net/forum?id=Wm6d44I8St">OpenReview</a></div>
+          <p class="desc">
+            Reproducing the studies of the original paper on a data augmentation algorithm/curriculum for image recognition models fine-tuned to long-tailed (heavily class-imbalanced) datasets.
+            Extended the study to analyze how the algorithm improves the latent representation space of imbalanced datasets.
+          </p>
         </div>
-      </td>
-      <td style="padding:8px;width:80%;vertical-align:middle">
-        <a href="https://drive.google.com/file/d/16yKgVqgHpZLes4kvcC7GcNeb5tjmI3Z1/view?usp=sharing">
-			<span class="papertitle">Arnold's Qr: in-Process watermarking scheme for Diffusion Models
-</span>
-        </a>
-        <br>
-        <a>Atharva Nandakumar Sonare</a>,
-				<strong>Barath Chandran.C</strong>,
-        <a>Vindod Pankajakshan</a>
-        <br>
-        <em>LBP</em>, Feb-Apr 2025 &nbsp
-        <br>
-        <a href="https://drive.google.com/file/d/16yKgVqgHpZLes4kvcC7GcNeb5tjmI3Z1/view?usp=sharing">Poster</a>
-        <p></p>
-        <p>
-				A watermarking scheme operating on the latent noise space of image diffusion models, improving detection through error correction capability of QR code while maintaining imperceptibility through Arnolds chaotic encryption.
-        </p>
-      </td>
-    </tr>
-    <tr onmouseout="r2r_stop()" onmouseover="r2r_start()">
-      <td style="padding:16px;width:20%;vertical-align:middle">
-        <div class="one">
-          <img src='images1\Screenshot 2025-05-31 114029.png' width=100%>
+      </article>
+    </section>
+
+    <!-- ===== Blog ===== -->
+    <section>
+      <h2>BC'log</h2>
+
+      <article class="entry highlight">
+        <div class="thumb"><img src="images1/ezgif-6ec60f04cfefdf.gif" alt="" loading="lazy"></div>
+        <div>
+          <a class="title" href="https://bclog.notion.site/On-Designing-Discrete-Space-Diffusion-V1-284d444eda3280669429e66a6e8fedfb">On Designing Discrete Space Diffusion</a>
+          <div class="authors"><strong>Barath Chandran.C</strong></div>
+          <div class="venue"><span class="badge">Blog</span><a href="https://bclog.notion.site/On-Designing-Discrete-Space-Diffusion-V1-284d444eda3280669429e66a6e8fedfb">Read post</a></div>
+          <p class="desc">
+            Based on the papers Score Entropy Denoising Diffusion and Discrete Denoising Diffusion Probabilistic Models, I attempt to combine both
+            to give a coherent view of how mathematically viable discrete space diffusion models — their training and their inference — are designed.
+          </p>
         </div>
-      </td>
-      <td style="padding:8px;width:80%;vertical-align:middle">
-        <a href="https://drive.google.com/file/d/1QeYPRM5TUvIfv-DHZOwD0ZDMa05MMItD/view?usp=sharing">
-          <span class="papertitle">Rethinking Metrics for Plug-and-Play Image Watermarks</span>
-        </a>
-        <br>
-				<strong>Barath Chandran.C</strong>
-        <br>
-        Submitted to gen AI watermarking workshop ICLR 2025 &nbsp
-        <br>
-        <a href="https://drive.google.com/file/d/1QeYPRM5TUvIfv-DHZOwD0ZDMa05MMItD/view?usp=sharing">Rejected paper</a>
-        <p></p>
-        <p>
-				Framework to evaluate the plug-and-play compatability of image watermarking schemes operating on Latent Noise Space.
-        </p>
-      </td>
-    </tr>
-    </tbody></table>
-    
-<table style="width:100%;border:0px;border-spacing:0px 10px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
-    <tr>
-    <td>
-    <h2>Coding Based</h2>
-    </td>
-  </tr>
-   
-    <tr onmouseout="simvs_stop()" onmouseover="simvs_start()" bgcolor="#ffffd0">
-      <td style="padding:16px;width:20%;vertical-align:middle">
-        <div class="one">
-          <img src='images1\1713510682298.gif' width=100%>
+      </article>
+
+      <article class="entry highlight">
+        <div class="thumb"><img src="images1/morph1.gif" alt="" loading="lazy"></div>
+        <div>
+          <a class="title" href="https://bclog.notion.site/A-Variational-Perspective-to-Diffusion-Schr-dinger-bridges-331d444eda3280e6ae02d0a23e39c91d">A Variational Perspective to Diffusion Schrödinger Bridges</a>
+          <div class="authors"><strong>Barath Chandran.C</strong></div>
+          <div class="venue"><span class="badge">Blog</span><a href="https://bclog.notion.site/A-Variational-Perspective-to-Diffusion-Schr-dinger-bridges-331d444eda3280e6ae02d0a23e39c91d">Read post</a></div>
+          <p class="desc">
+            Based on the paper "Schrödinger bridge-type diffusion models as an extension of variational autoencoders", I attempt to show how diffusion Schrödinger bridges can be seen as an extension of variational autoencoders. Along the way, we also obtain a much more straightforward derivation of the ELBO of the SB model.
+          </p>
         </div>
-      </td>
-      <td style="padding:8px;width:80%;vertical-align:middle">
-        <a href="https://github.com/dsgiitr/PikaBot-RL">
-          <span class="papertitle">Pokemon Showdown Bot with Deep Reinforcement Learning</span>
-        </a>
-        <br>
-				<strong>Barath Chandran.C</strong>, 
-        <a> Tushar </a>,
-        <a> Pranjal Gautham</a>,
-        <br>
-        summer,2024
-        <br>
-        <a href="https://github.com/dsgiitr/PikaBot-RL">Project repo</a>
+      </article>
+    </section>
 
-        <p></p>
-        <p>
-        Developed a bot capable of playing against humans in the online game pokemon showdown using PPO, FC Actor Critic Network and Reward shaping.
-        </p>
-      </td>
-    </tr>
+    <!-- ===== Research-based ===== -->
+    <section>
+      <h2>Other Research</h2>
 
-
-    <tr onmouseout="power_stop()" onmouseover="power_start()" >
-      <td style="padding:16px;width:20%;vertical-align:middle">
-        <div class="one">
-          <img src='images1\Screenshot 2025-05-31 115753.png' width="160">
+      <article class="entry highlight">
+        <div class="thumb"><img src="images1/ezgif-75ecd9583a2ba4.gif" alt="" loading="lazy"></div>
+        <div>
+          <a class="title" href="https://arxiv.org/pdf/2511.07496">Laplacian Score Sharpening for Mitigating Hallucination in Diffusion Models</a>
+          <div class="authors"><strong>Barath Chandran.C</strong>, Srinivas Anumasa, Dianbo Liu</div>
+          <div class="venue">Submitted to SPIGM Workshop, NeurIPS 2025 · <a href="https://arxiv.org/pdf/2511.07496">arXiv</a></div>
+          <p class="desc">
+            A post-hoc adjustment to the score function during inference that leverages the Laplacian (or sharpness) of
+            the score to reduce mode interpolation hallucination in unconditional diffusion models across 1D, 2D, and
+            high-dimensional image data.
+          </p>
         </div>
+      </article>
 
-      </td>
-      <td style="padding:8px;width:80%;vertical-align:middle">
-        <a href="https://github.com/Aditya-Kora/FDME">
-			<span class="papertitle">Extended Fast Defocus Map Estimation</span>
-        </a>
-        <br>
-				<strong>Barath Chandran.C</strong>,
-        <a> Aditya Kora</a>,
-        <br>
-        Fall, 2024
-        <br>
-        <a href="https://github.com/Aditya-Kora/FDME">Project Repo</a>
-        <p></p>
-        <p>
-				A pipeline to recover a dense defocus map(depth map) from a given image using photogametry following the paper "Fast Defocus Map Estimation", 
-        improved the quality and speed of the algorithm using SNIC for clustering.
-        </p>
-      </td>
-    </tr>
+      <article class="entry">
+        <div class="thumb"><img src="images1/Screenshot 2025-05-31 104605.png" alt="" loading="lazy"></div>
+        <div>
+          <a class="title" href="https://drive.google.com/file/d/16yKgVqgHpZLes4kvcC7GcNeb5tjmI3Z1/view?usp=sharing">Arnold's QR: In-Process Watermarking Scheme for Diffusion Models</a>
+          <div class="authors">Atharva Nandakumar Sonare, <strong>Barath Chandran.C</strong>, Vinod Pankajakshan</div>
+          <div class="venue">LBP, Feb – Apr 2025 · <a href="https://drive.google.com/file/d/16yKgVqgHpZLes4kvcC7GcNeb5tjmI3Z1/view?usp=sharing">Poster</a></div>
+          <p class="desc">
+            A watermarking scheme operating on the latent noise space of image diffusion models, improving detection through the error correction capability of QR codes while maintaining imperceptibility through Arnold's chaotic encryption.
+          </p>
+        </div>
+      </article>
 
+      <article class="entry">
+        <div class="thumb"><img src="images1/Screenshot 2025-05-31 114029.png" alt="" loading="lazy"></div>
+        <div>
+          <a class="title" href="https://drive.google.com/file/d/1QeYPRM5TUvIfv-DHZOwD0ZDMa05MMItD/view?usp=sharing">Rethinking Metrics for Plug-and-Play Image Watermarks</a>
+          <div class="authors"><strong>Barath Chandran.C</strong></div>
+          <div class="venue">Submitted to GenAI Watermarking Workshop, ICLR 2025 · <a href="https://drive.google.com/file/d/1QeYPRM5TUvIfv-DHZOwD0ZDMa05MMItD/view?usp=sharing">Paper</a></div>
+          <p class="desc">
+            Framework to evaluate the plug-and-play compatibility of image watermarking schemes operating on latent noise space.
+          </p>
+        </div>
+      </article>
+    </section>
 
+    <!-- ===== Projects ===== -->
+    <section>
+      <h2>Projects</h2>
 
-          </tbody></table>
+      <article class="entry highlight">
+        <div class="thumb"><img src="images1/1713510682298.gif" alt="" loading="lazy"></div>
+        <div>
+          <a class="title" href="https://github.com/dsgiitr/PikaBot-RL">Pokémon Showdown Bot with Deep Reinforcement Learning</a>
+          <div class="authors"><strong>Barath Chandran.C</strong>, Tushar, Pranjal Gautham</div>
+          <div class="venue">Summer 2024 · <a href="https://github.com/dsgiitr/PikaBot-RL">Code</a></div>
+          <p class="desc">
+            Developed a bot capable of playing against humans in the online game Pokémon Showdown using PPO, an FC actor-critic network and reward shaping.
+          </p>
+        </div>
+      </article>
 
-          
+      <article class="entry">
+        <div class="thumb"><img src="images1/Screenshot 2025-05-31 115753.png" alt="" loading="lazy"></div>
+        <div>
+          <a class="title" href="https://github.com/Aditya-Kora/FDME">Extended Fast Defocus Map Estimation</a>
+          <div class="authors"><strong>Barath Chandran.C</strong>, Aditya Kora</div>
+          <div class="venue">Fall 2024 · <a href="https://github.com/Aditya-Kora/FDME">Code</a></div>
+          <p class="desc">
+            A pipeline to recover a dense defocus map (depth map) from a given image using photogrammetry, following the paper "Fast Defocus Map Estimation";
+            improved the quality and speed of the algorithm using SNIC for clustering.
+          </p>
+        </div>
+      </article>
+    </section>
 
-          <table style="width:100%;border:0px;border-spacing:0px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
-            <tr>
-              <td style="padding:0px">
-                <br>
-                <p style="text-align:right;font-size:small;">
-                  Thank you Jon Barron for the website's <a href="https://github.com/jonbarron/jonbarron_website">source code</a> and <a href="https://homangab.github.io/">Homanga bharadwaj</a> on whose site I first saw this design. 
-                </p>
-              </td>
-            </tr>
-          </tbody></table>
-        </td>
-      </tr>
-    </table>
+    <footer>
+      Thanks to Jon Barron for the original <a href="https://github.com/jonbarron/jonbarron_website">source code</a>, and <a href="https://homangab.github.io/">Homanga Bharadhwaj</a>, on whose site I first saw this design.
+    </footer>
+  </main>
 
-<script>
-// List of image URLs
-const images = [
-   "images1/Screenshot 2025-03-28 175712_edited.jpg",
-   "images1/IMG-20251104-WA005.jpg",
-   "images1/IMG-20251104-WA0002.jpg",
-   "images1/IMG-20251104-WA0003.jpg",
-   "images1/IMG-20251104-WA0004.jpg",
-   "images1/IMG-20251104-WA0006.jpg",
-];
-
-// Pick one at random
-const prevImage = localStorage.getItem("lastImage");
-
-// Function to pick a different random image
-function pickNewImage() {
-  let newImage;
-  do {
-    newImage = images[Math.floor(Math.random() * images.length)];
-  } while (newImage === prevImage && images.length > 1);
-  return newImage;
-}
-
-// Pick one at random (not the same as last)
-const randomImage = pickNewImage();
-
-// Save for next reload
-localStorage.setItem("lastImage", randomImage);
-
-// Assign it to both desktop & mobile images
-document.getElementById("desktop-image1").src = randomImage;
-document.getElementById("desktop-image2").src = randomImage;
-</script>
-
-  </body>
+  <script>
+    // Sample a new profile photo on each load, never repeating the previous one
+    // (the next state depends only on the current state, hence the Markov chain).
+    const images = [
+      "images1/Screenshot 2025-03-28 175712_edited.jpg",
+      "images1/IMG-20251104-WA005.jpg",
+      "images1/IMG-20251104-WA0002.jpg",
+      "images1/IMG-20251104-WA0003.jpg",
+      "images1/IMG-20251104-WA0004.jpg",
+      "images1/IMG-20251104-WA0006.jpg",
+    ];
+    let prev = null;
+    try { prev = localStorage.getItem("lastImage"); } catch (e) {}
+    let next;
+    do {
+      next = images[Math.floor(Math.random() * images.length)];
+    } while (next === prev && images.length > 1);
+    try { localStorage.setItem("lastImage", next); } catch (e) {}
+    document.getElementById("profile-image").src = next;
+    document.getElementById("profile-link").href = next;
+  </script>
+</body>
 </html>
