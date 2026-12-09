@@ -497,17 +497,21 @@
     var N = 2000, W = 0, H = 0, AR = 1, dpr = 1;
     var px = new Float32Array(N), py = new Float32Array(N);
 
-    // Gaussian mixture, coordinates in width-units: x in [0,1], y in [0,AR]
-    var MODES = [
-      { fx: 0.10, fy: 0.26, s: 0.050, w: 0.9 },
-      { fx: 0.27, fy: 0.74, s: 0.046, w: 0.8 },
-      { fx: 0.46, fy: 0.18, s: 0.042, w: 0.7 },
-      { fx: 0.62, fy: 0.62, s: 0.052, w: 1.0 },
-      { fx: 0.80, fy: 0.34, s: 0.046, w: 0.9 },
-      { fx: 0.93, fy: 0.74, s: 0.040, w: 0.6 }
-    ];
+    // Target distribution: a square lattice of equally weighted isotropic modes.
+    // A lattice mixture factorises as p(x,y) = p(x)p(y), so the score separates
+    // and costs O(cols + rows) per particle instead of O(cols * rows).
+    var COLS = 8, MS = 0.007, MVAR = MS * MS;
+    var CX = [], CY = [];
 
-    var SIG_MAX = 0.42, SIG_MIN = 0.012, PERIOD = 6400;
+    function buildLattice() {
+      var rows = Math.max(2, Math.round(COLS * AR));
+      var dx = 1 / COLS, dy = AR / rows, i;
+      CX = []; CY = [];
+      for (i = 0; i < COLS; i++) CX.push((i + 0.5) * dx);
+      for (i = 0; i < rows; i++) CY.push((i + 0.5) * dy);
+    }
+
+    var SIG_MAX = 0.42, SIG_MIN = 0.004, PERIOD = 6400;
     var LOG_MID = 0.5 * (Math.log(SIG_MAX) + Math.log(SIG_MIN));
     var LOG_AMP = 0.5 * (Math.log(SIG_MAX) - Math.log(SIG_MIN));
     var sigma = SIG_MAX, phase = 0, frozen = false, color = "#1f4e8c", running = true;
@@ -540,37 +544,36 @@
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      buildLattice();
     }
 
-    // Exact score of the GMM convolved with N(0, s2 I):
-    // each component variance inflates to s_k^2 + s2.
+    // 1-D score of the noise-perturbed mixture: each component variance
+    // inflates from MVAR to MVAR + sigma^2. The nearest-centre shift inside
+    // the exponent keeps the ratio stable when sigma is small.
+    function score1d(x, C, inv2v, v) {
+      var k, d, m = Infinity, num = 0, den = 0, g;
+      for (k = 0; k < C.length; k++) { d = C[k] - x; d = d * d; if (d < m) m = d; }
+      for (k = 0; k < C.length; k++) {
+        d = C[k] - x;
+        g = Math.exp(-(d * d - m) * inv2v);
+        den += g; num += g * d;
+      }
+      return den > 1e-30 ? (num / den) / v : 0;
+    }
+
     function advance() {
       var s2 = sigma * sigma;
-      var eps = 0.1 * s2;
-      var half = 0.5 * eps;
-      var sn = Math.sqrt(eps);
+      var v = MVAR + s2, inv2v = 1 / (2 * v);
+      var eps = 0.1 * s2, half = 0.5 * eps, sn = Math.sqrt(eps);
       for (var i = 0; i < N; i++) {
-        var x = px[i], y = py[i];
-        var num = 0, den = 0, numY = 0;
-        for (var k = 0; k < MODES.length; k++) {
-          var m = MODES[k];
-          var v = m.s * m.s + s2;
-          var dx = m.fx - x, dy = m.fy * AR - y;
-          var g = (m.w / v) * Math.exp(-(dx * dx + dy * dy) / (2 * v));
-          den += g;
-          num += g * dx / v;
-          numY += g * dy / v;
+        var nx = px[i] + half * score1d(px[i], CX, inv2v, v) + sn * randn();
+        var ny = py[i] + half * score1d(py[i], CY, inv2v, v) + sn * randn();
+        var ox = nx - 0.5, oy = ny - AR * 0.5;
+        if (ox * ox + oy * oy > 6.25) {
+          nx = 0.5 + randn() * sigma;
+          ny = AR * 0.5 + randn() * sigma;
         }
-        if (den > 1e-30) {
-          var nx = x + half * (num / den) + sn * randn();
-          var ny = y + half * (numY / den) + sn * randn();
-          var ox = nx - 0.5, oy = ny - AR * 0.5;
-          if (ox * ox + oy * oy > 6.25) {
-            nx = 0.5 + randn() * sigma;
-            ny = AR * 0.5 + randn() * sigma;
-          }
-          px[i] = nx; py[i] = ny;
-        }
+        px[i] = nx; py[i] = ny;
       }
       if (!frozen) {
         phase += 1 / PERIOD;
@@ -582,12 +585,11 @@
       ctx.clearRect(0, 0, W, H);
       ctx.fillStyle = color;
       ctx.globalAlpha = 0.8;
-      var r = 1.15;
       for (var i = 0; i < N; i++) {
         var X = px[i] * W, Y = (py[i] / AR) * H;
         if (X < -4 || X > W + 4 || Y < -4 || Y > H + 4) continue;
         ctx.beginPath();
-        ctx.arc(X, Y, r, 0, 6.283185307);
+        ctx.arc(X, Y, 1.15, 0, 6.283185307);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
@@ -603,8 +605,15 @@
     init();
 
     if (reduce) {
-      frozen = true; sigma = SIG_MIN;
-      for (var j = 0; j < 900; j++) advance();
+      // Static image: sweep sigma down once, without animating. Freezing at
+      // SIG_MIN from a diffuse start would leave the step size too small to
+      // ever reach the modes.
+      frozen = true;
+      var SWEEP = 900;
+      for (var j = 0; j < SWEEP; j++) {
+        sigma = Math.exp(Math.log(SIG_MAX) + (Math.log(SIG_MIN) - Math.log(SIG_MAX)) * (j / (SWEEP - 1)));
+        advance();
+      }
       draw();
     } else {
       document.addEventListener("visibilitychange", function () {
