@@ -494,26 +494,49 @@
     var ctx = cv.getContext("2d");
     var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    var N = 2000, W = 0, H = 0, AR = 1, dpr = 1;
+    var N = 2600, W = 0, H = 0, AR = 1, dpr = 1;
     var px = new Float32Array(N), py = new Float32Array(N);
 
-    // Target distribution: a square lattice of equally weighted isotropic modes.
-    // A lattice mixture factorises as p(x,y) = p(x)p(y), so the score separates
-    // and costs O(cols + rows) per particle instead of O(cols * rows).
-    var COLS = 8, MS = 0.007, MVAR = MS * MS;
-    var CX = [], CY = [];
+    // The target is the uniform measure on the EDGES of a honeycomb graph,
+    // smoothed by an isotropic Gaussian of width MS. Support is the mesh
+    // itself, so the connections are part of the distribution rather than
+    // something drawn on afterwards. Coordinates are width-units.
+    var BOND = 0.12, MS = 0.0025, MVAR = MS * MS;
+    var EAX, EAY, EUX, EUY, NE = 0, EW, SP;
 
-    function buildLattice() {
-      var rows = Math.max(2, Math.round(COLS * AR));
-      var dx = 1 / COLS, dy = AR / rows, i;
-      CX = []; CY = [];
-      for (i = 0; i < COLS; i++) CX.push((i + 0.5) * dx);
-      for (i = 0; i < rows; i++) CY.push((i + 0.5) * dy);
+    function buildGraph() {
+      var hx = 1.5 * BOND, hy = 0.8660254 * BOND;
+      var sx = [], sy = [], u, v;
+      function site(x, y) {
+        if (x > -0.08 && x < 1.08 && y > -0.08 && y < AR + 0.08) { sx.push(x); sy.push(y); }
+      }
+      var uMax = Math.ceil(1 / hx) + 1, vMax = Math.ceil(AR / hy) + 1;
+      for (u = 0; u <= uMax; u++) {
+        for (v = 0; v <= vMax; v++) {
+          if ((u + v) % 2 !== 0) continue;
+          site(u * hx, v * hy);
+          site(u * hx + BOND, v * hy);
+        }
+      }
+      var ax = [], ay = [], ux = [], uy = [], lim = (1.12 * BOND) * (1.12 * BOND), i, j, dx, dy, d;
+      for (i = 0; i < sx.length; i++) {
+        for (j = i + 1; j < sx.length; j++) {
+          dx = sx[j] - sx[i]; dy = sy[j] - sy[i];
+          if (dx * dx + dy * dy < lim) {
+            d = Math.sqrt(dx * dx + dy * dy);
+            ax.push(sx[i]); ay.push(sy[i]); ux.push(dx / d); uy.push(dy / d);
+          }
+        }
+      }
+      NE = ax.length;
+      EAX = Float64Array.from(ax); EAY = Float64Array.from(ay);
+      EUX = Float64Array.from(ux); EUY = Float64Array.from(uy);
+      EW = new Float64Array(NE); SP = new Float64Array(NE);
     }
 
-    var SIG_MAX = 0.42, SIG_MIN = 0.004, PERIOD = 6400;
-    var LOG_MID = 0.5 * (Math.log(SIG_MAX) + Math.log(SIG_MIN));
-    var LOG_AMP = 0.5 * (Math.log(SIG_MAX) - Math.log(SIG_MIN));
+    var SIG_MAX = 0.42, SIG_MIN = 0.0015, PERIOD = 6400;
+    var LOG_MAX = Math.log(SIG_MAX), LOG_MIN = Math.log(SIG_MIN);
+    var LOG_MID = 0.5 * (LOG_MAX + LOG_MIN), LOG_AMP = 0.5 * (LOG_MAX - LOG_MIN);
     var sigma = SIG_MAX, phase = 0, frozen = false, color = "#1f4e8c", running = true;
 
     function randn() {
@@ -521,6 +544,16 @@
       while (u === 0) u = Math.random();
       while (v === 0) v = Math.random();
       return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.283185307 * v);
+    }
+
+    // Abramowitz & Stegun 7.1.26, taking exp(-z*z) as an argument because the
+    // caller already needs that value for dE/ds.
+    function erfE(z, e) {
+      var a = z < 0 ? -z : z;
+      var t = 1 / (1 + 0.3275911 * a);
+      var y = 1 - (((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t
+            - 0.284496736) * t + 0.254829592) * t) * e;
+      return z < 0 ? -y : y;
     }
 
     function readColor() {
@@ -544,36 +577,58 @@
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      buildLattice();
+      buildGraph();
     }
 
-    // 1-D score of the noise-perturbed mixture: each component variance
-    // inflates from MVAR to MVAR + sigma^2. The nearest-centre shift inside
-    // the exponent keeps the ratio stable when sigma is small.
-    function score1d(x, C, inv2v, v) {
-      var k, d, m = Infinity, num = 0, den = 0, g;
-      for (k = 0; k < C.length; k++) { d = C[k] - x; d = d * d; if (d < m) m = d; }
-      for (k = 0; k < C.length; k++) {
-        d = C[k] - x;
-        g = Math.exp(-(d * d - m) * inv2v);
-        den += g; num += g * d;
-      }
-      return den > 1e-30 ? (num / den) / v : 0;
-    }
-
+    // Each edge, convolved with N(0, v I), integrates in closed form: the
+    // perpendicular offset gives a Gaussian factor and the along-edge extent
+    // gives a difference of error functions. So the score of the smoothed mesh
+    // is exact, not a bead approximation.
     function advance() {
-      var s2 = sigma * sigma;
-      var v = MVAR + s2, inv2v = 1 / (2 * v);
+      var s2 = sigma * sigma, v = MVAR + s2, inv2v = 1 / (2 * v);
+      var isq = 1 / Math.sqrt(2 * v), CE = 2 * isq / 1.7724539;
       var eps = 0.1 * s2, half = 0.5 * eps, sn = Math.sqrt(eps);
-      for (var i = 0; i < N; i++) {
-        var nx = px[i] + half * score1d(px[i], CX, inv2v, v) + sn * randn();
-        var ny = py[i] + half * score1d(py[i], CY, inv2v, v) + sn * randn();
-        var ox = nx - 0.5, oy = ny - AR * 0.5;
-        if (ox * ox + oy * oy > 6.25) {
-          nx = 0.5 + randn() * sigma;
-          ny = AR * 0.5 + randn() * sigma;
+      var i, k, dx, dy, sp, perp2, wmax, q, den, nx, ny, z1, z2, e1, e2, E, dEds, rx, ry, g;
+      for (i = 0; i < N; i++) {
+        var x = px[i], y = py[i];
+        wmax = -Infinity;
+        for (k = 0; k < NE; k++) {
+          dx = x - EAX[k]; dy = y - EAY[k];
+          sp = dx * EUX[k] + dy * EUY[k];
+          perp2 = dx * dx + dy * dy - sp * sp;
+          if (perp2 < 0) perp2 = 0;
+          SP[k] = sp;
+          g = -perp2 * inv2v;
+          EW[k] = g;
+          if (g > wmax) wmax = g;
         }
-        px[i] = nx; py[i] = ny;
+        nx = 0; ny = 0; den = 0;
+        for (k = 0; k < NE; k++) {
+          g = EW[k] - wmax;
+          if (g < -25) continue;
+          sp = SP[k];
+          z1 = sp * isq; z2 = (sp - BOND) * isq;
+          e1 = Math.exp(-z1 * z1); e2 = Math.exp(-z2 * z2);
+          E = erfE(z1, e1) - erfE(z2, e2);
+          if (E < 1e-12) continue;
+          q = Math.exp(g) * E;
+          dEds = CE * (e1 - e2) / E;
+          dx = x - EAX[k]; dy = y - EAY[k];
+          rx = dx - sp * EUX[k]; ry = dy - sp * EUY[k];
+          nx += q * (-rx / v + dEds * EUX[k]);
+          ny += q * (-ry / v + dEds * EUY[k]);
+          den += q;
+        }
+        var ax2 = den > 1e-300 ? nx / den : 0;
+        var ay2 = den > 1e-300 ? ny / den : 0;
+        var qx = x + half * ax2 + sn * randn();
+        var qy = y + half * ay2 + sn * randn();
+        var ox = qx - 0.5, oy = qy - AR * 0.5;
+        if (ox * ox + oy * oy > 6.25) {
+          qx = 0.5 + randn() * sigma;
+          qy = AR * 0.5 + randn() * sigma;
+        }
+        px[i] = qx; py[i] = qy;
       }
       if (!frozen) {
         phase += 1 / PERIOD;
@@ -584,12 +639,12 @@
     function draw() {
       ctx.clearRect(0, 0, W, H);
       ctx.fillStyle = color;
-      ctx.globalAlpha = 0.8;
+      ctx.globalAlpha = 0.5;
       for (var i = 0; i < N; i++) {
         var X = px[i] * W, Y = (py[i] / AR) * H;
         if (X < -4 || X > W + 4 || Y < -4 || Y > H + 4) continue;
         ctx.beginPath();
-        ctx.arc(X, Y, 1.15, 0, 6.283185307);
+        ctx.arc(X, Y, 1.1, 0, 6.283185307);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
@@ -605,13 +660,10 @@
     init();
 
     if (reduce) {
-      // Static image: sweep sigma down once, without animating. Freezing at
-      // SIG_MIN from a diffuse start would leave the step size too small to
-      // ever reach the modes.
       frozen = true;
       var SWEEP = 900;
       for (var j = 0; j < SWEEP; j++) {
-        sigma = Math.exp(Math.log(SIG_MAX) + (Math.log(SIG_MIN) - Math.log(SIG_MAX)) * (j / (SWEEP - 1)));
+        sigma = Math.exp(LOG_MAX + (LOG_MIN - LOG_MAX) * (j / (SWEEP - 1)));
         advance();
       }
       draw();
