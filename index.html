@@ -20,7 +20,7 @@
       --text: #1f2328;
       --muted: #5d636b;
       --border: #e6e2d8;
-      --accent: #113cff;
+      --accent: #0525b6;
       --accent-soft: #e8eef7;
       --mol: #60e495;
       --radius: 12px;
@@ -764,7 +764,7 @@
       }
       if (!frozen) {
         phase += 1 / PERIOD;
-        var c = 0.5 * (0.9 + Math.cos(6.283185307 * phase));
+        var c = 0.5 * (0.6 + Math.cos(6.283185307 * phase));
         sigma = Math.exp(LOG_MIN + (LOG_MAX - LOG_MIN) * c * c * c);
       }
     }
