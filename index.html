@@ -22,7 +22,7 @@
       --border: #e6e2d8;
       --accent: #0525b6;
       --accent-soft: #e8eef7;
-      --mol: #60e495;
+      --mol: #00bb70;
       --radius: 12px;
       --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
@@ -269,19 +269,19 @@
         <p class="tagline">Generative Modeling · AI for Science</p>
 
         <p>
-  I'm a machine learning researcher working on generative models. I recently graduated from <a href="https://www.iitr.ac.in/">IIT Roorkee</a> in
-  Electronics and Communication Engineering, and I now do independent research with my collaborators.
-  I'm currently interested in making generative models for science more <a href="https://learningmechanics.pub/">principled in how they are trained</a> and more <a href="https://simons.berkeley.edu/workshops/beyond-generative-modeling-steering-models-learning-sample">controllable in how they are sampled</a>.
-</p>
-<p>
-  Previously, I was a Research Assistant at Aalto University with <a href="https://users.aalto.fi/~gargv3/">Prof. Vikas Garg</a>, working on hallucination in diffusion models,
-  and a research intern at the CogAI4Sci Lab, NUS, with <a href="https://www.asintelligence.xyz/">Prof. Dianbo Liu</a> and Dr. Srinivas Anumasa, working on generative models for proteins.
-  At IIT Roorkee, I worked with <a href="https://www.researchgate.net/profile/Vinod-Pankajakshan">Prof. Vinod Pankajakshan</a> on watermarking for diffusion models and on face reenactment systems,
-  and was part of the <a href="https://dsgiitr.in/blogs/">Data Science Group</a>. I also review for TMLR, NeurIPS and ICLR.
-</p>
-<p>
-  Outside research, I spend my time reading manga and web novels, and watching anime. One I'd recommend to other researchers is <em>Orb: On the Movements of the Earth</em>.
-</p>
+          I'm a machine learning researcher working on generative models. I recently graduated from <a href="https://www.iitr.ac.in/">IIT Roorkee</a> in
+          Electronics and Communication Engineering, and I now do independent research with my collaborators.
+          I'm currently interested in making generative models for science more <a href="https://learningmechanics.pub/">principled in how they are trained</a> and more <a href="https://simons.berkeley.edu/workshops/beyond-generative-modeling-steering-models-learning-sample">controllable in how they are sampled</a>.
+        </p>
+        <p>
+          Previously, I was a Research Assistant at Aalto University with <a href="https://users.aalto.fi/~gargv3/">Prof. Vikas Garg</a>, working on hallucination in diffusion models,
+          and a research intern at the CogAI4Sci Lab, NUS, with <a href="https://www.asintelligence.xyz/">Prof. Dianbo Liu</a> and Dr. Srinivas Anumasa, working on generative models for proteins.
+          At IIT Roorkee, I worked with <a href="https://www.researchgate.net/profile/Vinod-Pankajakshan">Prof. Vinod Pankajakshan</a> on watermarking for diffusion models and on face reenactment systems,
+          and was part of the <a href="https://dsgiitr.in/blogs/">Data Science Group</a>. I also review for TMLR, NeurIPS and ICLR.
+        </p>
+        <p>
+          Outside research, I spend my time reading manga and web novels, and watching anime. One I'd recommend to other researchers is <em>Orb: On the Movements of the Earth</em>.
+        </p>
 
         <nav class="links">
           <a href="mailto:barath_cc@ece.iitr.ac.in">barath_cc@ece.iitr.ac.in</a>
@@ -496,10 +496,9 @@
     var ctx = cv.getContext("2d");
     var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // An order-5 curve needs a lot of particles before it reads as a curve
-    // rather than as noise, so N starts high and backs off on a machine that
-    // cannot hold the frame rate.
-    var HARDN = 5000, MAXN = HARDN, MINN = 3000, N = MAXN;
+    // N is capped here and backs off further on a machine that cannot hold
+    // the frame rate.
+    var HARDN = 10000, MAXN = HARDN, MINN = 3000, N = MAXN;
     var W = 0, H = 0, AR = 1, dpr = 1;
     var px = new Float32Array(HARDN), py = new Float32Array(HARDN);
 
@@ -507,10 +506,31 @@
     // smoothed by an isotropic Gaussian of width MS. The support is the mesh
     // itself, so the particles trace it. The lattice is regenerated from the
     // viewport on every resize, so it always fills the screen.
+    // Every length below is held in units of page width, which is fine on a
+    // desktop but not on a phone, where the viewport is twice as tall as it
+    // is wide. These are therefore pinned in CSS pixels and converted per
+    // viewport in buildScene.
+    var MS_PX = 1.8, SIGMIN_PX = 1.8, HEX_MIN = 26, HEX_MAX = 58;
     var MS = 0.0014, MVAR = MS * MS;
-    var HEX_PX = 58;  // hexagon edge in CSS pixels, so the mesh keeps its
-                      // scale on a phone instead of turning into a fine haze
+    var HEX_PX = 58;  // hexagon edge in CSS pixels, set per viewport
+    // The lattice is thinned by keeping whole hexagonal faces rather than
+    // individual bonds, so every surviving ring is closed; short single-bond
+    // stubs are then hung off the skeleton as substituents. Dropping bonds
+    // directly breaks rings open and reads as damage, not as chemistry.
+    var FACE_KEEP = 0.30;   // fraction of hexagons kept
+    var SIDE_CHAIN = 0.30;  // chance an outward bond on the skeleton is kept
     var A0 = 0.030;
+
+    // Vacancies are keyed to the hexagon's integer lattice coordinates rather
+    // than drawn fresh, so the same bonds stay missing when the window is
+    // resized; a reload reseeds and gives a different sheet.
+    var SEED = (Math.random() * 4294967296) >>> 0;
+    function hash01(i, j, k, salt) {
+      var h = (Math.imul(i, 73856093) ^ Math.imul(j, 19349663) ^
+               Math.imul(k, 83492791) ^ Math.imul(salt, 2654435761) ^ SEED) >>> 0;
+      h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0;
+      return h / 4294967296;
+    }
 
     function clipSeg(x0, y0, x1, y1) {
       var dx = x1 - x0, dy = y1 - y0, t0 = 0, t1 = 1, i, p, q, r;
@@ -525,10 +545,10 @@
       return [x0 + t0 * dx, y0 + t0 * dy, x0 + t1 * dx, y0 + t1 * dy];
     }
 
-    function honeycombSegs(a) {
+    function honeycombSegs(a, molecular) {
       var dx = Math.sqrt(3) * a, dy = 1.5 * a;
       var nx = Math.floor(1 / dx) + 3, ny = Math.floor(AR / dy) + 3;
-      var seen = {}, segs = [], i, j, k, V = [];
+      var full = {}, skel = {}, segs = [], i, j, k, key, V = [];
       for (j = -1; j < ny; j++) {
         for (i = -1; i < nx; i++) {
           var cx = i * dx + ((j & 1) ? dx / 2 : 0), cy = j * dy;
@@ -537,19 +557,36 @@
             var th = 1.5707963 + 1.0471976 * k;
             V.push([cx + a * Math.cos(th), cy + a * Math.sin(th)]);
           }
+          var keep = !molecular || hash01(i, j, 0, 1) < FACE_KEEP;
           for (k = 0; k < 6; k++) {
             var u = V[k], w = V[(k + 1) % 6];
             var ka = u[0].toFixed(5) + "," + u[1].toFixed(5);
             var kb = w[0].toFixed(5) + "," + w[1].toFixed(5);
-            var key = ka < kb ? ka + "|" + kb : kb + "|" + ka;
-            if (seen[key]) continue;
-            seen[key] = 1;
-            var c = clipSeg(u[0], u[1], w[0], w[1]);
-            if (c) {
-              var ex = c[2] - c[0], ey = c[3] - c[1];
-              if (ex * ex + ey * ey > 1e-12) segs.push(c);
-            }
+            key = ka < kb ? ka + "|" + kb : kb + "|" + ka;
+            if (!full[key]) full[key] = [u[0], u[1], w[0], w[1], ka, kb, i, j, k];
+            if (keep) skel[key] = 1;
           }
+        }
+      }
+      var verts = {};
+      for (key in skel) { var e = full[key]; verts[e[4]] = 1; verts[e[5]] = 1; }
+      var out = [];
+      for (key in full) {
+        var f = full[key];
+        if (!skel[key]) {
+          if (!molecular) { out.push(f); continue; }
+          // a substituent hangs off the skeleton at one end only; an edge
+          // touching it at both ends would bridge two rings, not decorate one
+          var c = (verts[f[4]] ? 1 : 0) + (verts[f[5]] ? 1 : 0);
+          if (c !== 1 || hash01(f[6], f[7], f[8], 2) >= SIDE_CHAIN) continue;
+        }
+        out.push(f);
+      }
+      for (i = 0; i < out.length; i++) {
+        var c2 = clipSeg(out[i][0], out[i][1], out[i][2], out[i][3]);
+        if (c2) {
+          var ex = c2[2] - c2[0], ey = c2[3] - c2[1];
+          if (ex * ex + ey * ey > 1e-12) segs.push(c2);
         }
       }
       return segs;
@@ -562,8 +599,8 @@
     // own edges so a particle only looks at the edges near it.
     var LV = [], LVL = null;
 
-    function makeLevel(a) {
-      var segs = honeycombSegs(a), n = segs.length, i, c;
+    function makeLevel(a, drop) {
+      var segs = honeycombSegs(a, drop), n = segs.length, i, c;
       var o = { a: a, ne: n, cs: a,
                 ax: new Float64Array(n), ay: new Float64Array(n),
                 ux: new Float64Array(n), uy: new Float64Array(n),
@@ -607,12 +644,31 @@
     }
 
     function buildScene() {
-      A0 = HEX_PX / Math.max(W, 1);
+      var Wp = Math.max(W, 1);
+      // a fixed 58px hexagon leaves barely four across a phone; a fixed
+      // fraction of width turns into a haze. Scale between the two.
+      HEX_PX = Math.max(HEX_MIN, Math.min(HEX_MAX, Wp / 22));
+      A0 = HEX_PX / Wp;
+      MS = MS_PX / Wp; MVAR = MS * MS;
+      SIG_MIN = SIGMIN_PX / Wp; LOG_MIN = Math.log(SIG_MIN);
       LV = [];
-      for (var L = 0; L < 4; L++) LV.push(makeLevel(A0 * Math.pow(2, L)));
+      for (var L = 0; L < 4; L++) LV.push(makeLevel(A0 * Math.pow(2, L), L === 0));
       LVL = LV[0];
       // enough particles to trace the mesh at roughly 2px spacing, whatever
       // the viewport works out to
+      var path = 0;
+      for (var i = 0; i < LV[0].ne; i++) path += LV[0].el[i];
+      MAXN = Math.max(4000, Math.min(HARDN, Math.round(path * W / 2.1)));
+      if (N > MAXN) N = MAXN;
+    }
+
+    // A fresh set of molecules each cycle. Only the finest level carries
+    // vacancies, so only it has to be rebuilt; the coarse stand-ins are
+    // unchanged. Called at the top of the cycle, where sigma is at its
+    // largest and the old structure is already dissolved.
+    function reseed() {
+      SEED = (Math.random() * 4294967296) >>> 0;
+      LV[0] = makeLevel(A0, true);
       var path = 0;
       for (var i = 0; i < LV[0].ne; i++) path += LV[0].el[i];
       MAXN = Math.max(4000, Math.min(HARDN, Math.round(path * W / 2.1)));
@@ -654,6 +710,7 @@
     var SIG_MAX = 0.22, SIG_MIN = 0.0014, PERIOD = 1000;
     var LOG_MAX = Math.log(SIG_MAX), LOG_MIN = Math.log(SIG_MIN);
     var LOG_MID = 0.5 * (LOG_MAX + LOG_MIN), LOG_AMP = 0.5 * (LOG_MAX - LOG_MIN);
+    var lastCycle = 0;
     var sigma = SIG_MAX, phase = 0, frozen = false, color = "#6F4E37", running = true;
 
     function randn() {
@@ -678,10 +735,14 @@
       if (c) color = c;
     }
 
+    // Uniform over the viewport. Seeding a Gaussian of width SIG_MAX about
+    // the centre covers a landscape canvas but leaves the top and bottom of a
+    // portrait one permanently empty, since sigma is never large enough for a
+    // particle to migrate out of that band.
     function init() {
       for (var i = 0; i < HARDN; i++) {
-        px[i] = 0.5 + randn() * SIG_MAX;
-        py[i] = AR * 0.5 + randn() * SIG_MAX;
+        px[i] = Math.random();
+        py[i] = Math.random() * AR;
       }
       phase = 0; sigma = SIG_MAX;
     }
@@ -695,6 +756,8 @@
       cv.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       buildScene();
+      buildSprite();
+      buildColumnMask();
     }
 
     // Each bond, convolved with N(0, v I), integrates in closed form: the
@@ -757,30 +820,106 @@
         var qy = y + half * sy + sn * randn();
         var ox2 = qx - 0.5, oy2 = qy - AR * 0.5;
         if (ox2 * ox2 + oy2 * oy2 > 6.25) {
-          qx = 0.5 + randn() * sigma;
-          qy = AR * 0.5 + randn() * sigma;
+          qx = Math.random();
+          qy = Math.random() * AR;
         }
         px[i] = qx; py[i] = qy;
       }
       if (!frozen) {
         phase += 1 / PERIOD;
+        var cyc = Math.floor(phase);
+        if (cyc !== lastCycle) { lastCycle = cyc; reseed(); }
         var c = 0.5 * (0.6 + Math.cos(6.283185307 * phase));
         sigma = Math.exp(LOG_MIN + (LOG_MAX - LOG_MIN) * c * c * c);
       }
     }
 
+    // A pre-rendered soft dot. Cheaper than beginPath/arc/fill per particle,
+    // and the overlapping falloff makes the bonds read as drawn lines instead
+    // of as grain.
+    var sprite = null, SPR = 0, COLMASK = null, ALPHA_SCALE = 1;
+
+    // Keep the field out of the text column. On a wide screen there is enough
+    // margin to erase it behind the body copy entirely and still show the mesh
+    // either side; on a narrow one there is no margin to retreat into, so the
+    // field is dimmed instead of cut.
+    function buildColumnMask() {
+      COLMASK = null; ALPHA_SCALE = 1;
+      var el = document.querySelector(".container");
+      if (!el) return;
+      var r = el.getBoundingClientRect();
+      var L = r.left, R = r.right, margin = Math.min(L, W - R);
+      var depth = Math.max(0, Math.min(1, (margin - 40) / 140));
+      ALPHA_SCALE = 0.55 + 0.45 * depth;
+      if (depth <= 0.01) return;
+      var F = 70, g = ctx.createLinearGradient(0, 0, W, 0);
+      var stops = [[(L - F) / W, 0], [L / W, depth * 0.8],
+                   [R / W, depth * 0.8], [(R + F) / W, 0]];
+      var prev = 0;
+      for (var i = 0; i < stops.length; i++) {
+        var o = Math.max(prev, Math.min(1, stops[i][0]));
+        prev = o;
+        g.addColorStop(o, "rgba(0,0,0," + stops[i][1].toFixed(3) + ")");
+      }
+      COLMASK = g;
+    }
+    var DOT_R = 2.4, A_MAX = 0.78, A_MIN = 0.30;
+    // the dot has to stay a fixed fraction of a bond, or small hexagons
+    // turn into blobs
+    function dotRadius() { return Math.max(1.5, Math.min(2.4, HEX_PX / 24)); }
+
+    function rgbOf(c) {
+      c = (c || "").trim();
+      if (c.charAt(0) === "#") {
+        if (c.length === 4) {
+          return [parseInt(c.charAt(1) + c.charAt(1), 16),
+                  parseInt(c.charAt(2) + c.charAt(2), 16),
+                  parseInt(c.charAt(3) + c.charAt(3), 16)];
+        }
+        return [parseInt(c.substr(1, 2), 16), parseInt(c.substr(3, 2), 16),
+                parseInt(c.substr(5, 2), 16)];
+      }
+      var m = c.match(/\d+/g);
+      if (m && m.length >= 3) return [+m[0], +m[1], +m[2]];
+      return [111, 78, 55];
+    }
+
+    function buildSprite() {
+      var c = rgbOf(color), head = "rgba(" + c[0] + "," + c[1] + "," + c[2] + ",";
+      DOT_R = dotRadius();
+      SPR = Math.ceil(DOT_R * 2);
+      var sc = document.createElement("canvas");
+      sc.width = sc.height = Math.max(2, Math.ceil(SPR * dpr));
+      var g = sc.getContext("2d"), m = sc.width / 2;
+      var grd = g.createRadialGradient(m, m, 0, m, m, m);
+      grd.addColorStop(0, head + "1)");
+      grd.addColorStop(0.30, head + "0.92)");
+      grd.addColorStop(0.65, head + "0.38)");
+      grd.addColorStop(1, head + "0)");
+      g.fillStyle = grd; g.fillRect(0, 0, sc.width, sc.height);
+      sprite = sc;
+    }
+
     function draw() {
       ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = color;
-      ctx.globalAlpha = 0.62;
+      if (!sprite) buildSprite();
+      // sharper and more present as the field condenses; washed out while
+      // sigma is still wide
+      var t = Math.min(1, Math.sqrt(sigma / Math.max(A0, 1e-9)));
+      ctx.globalAlpha = (A_MAX - (A_MAX - A_MIN) * t) * ALPHA_SCALE;
+      var h = SPR / 2;
       for (var i = 0; i < N; i++) {
         var X = px[i] * W, Y = (py[i] / AR) * H;
-        if (X < -4 || X > W + 4 || Y < -4 || Y > H + 4) continue;
-        ctx.beginPath();
-        ctx.arc(X, Y, 1.0, 0, 6.283185307);
-        ctx.fill();
+        if (X < -SPR || X > W + SPR || Y < -SPR || Y > H + SPR) continue;
+        ctx.drawImage(sprite, X - h, Y - h, SPR, SPR);
       }
       ctx.globalAlpha = 1;
+      if (COLMASK) {
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.fillStyle = COLMASK;
+        ctx.fillRect(0, 0, W, H);
+        ctx.globalCompositeOperation = "source-over";
+      }
     }
 
     // Frame-time governor. Particles added back are seeded from ones already
@@ -833,7 +972,7 @@
 
     window.addEventListener("resize", resize);
     var mq = window.matchMedia("(prefers-color-scheme: dark)");
-    if (mq.addEventListener) mq.addEventListener("change", readColor);
+    if (mq.addEventListener) mq.addEventListener("change", function () { readColor(); buildSprite(); });
   })();
   </script>
 </body>
